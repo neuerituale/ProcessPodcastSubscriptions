@@ -16,7 +16,8 @@
     "minimum-stability": "beta",
     "require": {
         "hari/pw-module": "~1.0",
-        "lukaswhite/podcast-feed-parser": "^1.2.0"
+        "lukaswhite/podcast-feed-parser": "^1.2.0",
+        "simplepie/simplepie": "^1.9.0"
     },
     "config": {
         "allow-plugins": {

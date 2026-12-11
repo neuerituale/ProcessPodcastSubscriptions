@@ -39,7 +39,7 @@ class ProcessPodcastSubscriptionsConfig extends ModuleConfig
 			'type' => 'Select',
 			'name' => 'cronSchedule',
 			'label' => $this->_('Cron Schedule'),
-			'description' => $this->_('If selected, the cron will updates all subscribed feeds.'),
+			'description' => $this->_('If selected, the cron updates all subscribed feeds.'),
 			'options' => $this->get('timeFuncs'),
 			'columnWidth' => 100,
 		]);

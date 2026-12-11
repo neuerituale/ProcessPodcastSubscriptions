@@ -10,6 +10,7 @@ namespace ProcessWire;
 
 function secondsToTime($iSeconds)
 {
+	$iSeconds = (int) $iSeconds; // empty fields return ''
 	$min = intval($iSeconds / 60);
 	return $min . ':' . str_pad(($iSeconds % 60), 2, '0', STR_PAD_LEFT);
 }
@@ -52,7 +53,7 @@ function secondsToTime($iSeconds)
 
 				<h2>More Episodes</h2>
 				<ul>
-				<?php foreach($pages->find("podcast_feed={$page->podcast_feed}, sort=-published") as $episode) : ?>
+				<?php foreach($pages->find('podcast_feed="' . $page->getUnformatted('podcast_feed') . '", sort=-published') as $episode) : ?>
 					<li>
 						<a
 							href="<?= $episode->url; ?>"

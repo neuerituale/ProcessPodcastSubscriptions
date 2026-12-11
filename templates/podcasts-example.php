@@ -23,7 +23,7 @@ $podcastSubscription = $modules->getModule('ProcessPodcastSubscriptions', ['noPe
 ?>
 
 <?php foreach($podcastSubscription->getFeeds('sort=-modified') as $feed) :
-	$episodes = $pages->find('template=podcast-episode, sort=-created, podcast_feed=' . $feed->feed_url);
+	$episodes = $pages->find('template=podcast-episode, sort=-created, podcast_feed="' . $feed->feed_url . '"');
 	?>
 
 	<div class="uk-card uk-card-default uk-grid-collapse uk-margin" uk-grid>

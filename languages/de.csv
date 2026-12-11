@@ -1,0 +1,48 @@
+en,de,description,file,hash
+"Podcast ""%s"" updated","Podcast „%s“ aktualisiert",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptions.module,9d1ab1f955c4a32ba86758fc330fb890
+"Podcast deleted","Podcast gelöscht",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptions.module,d428568356439b19dd6013aec2d249eb
+"Invalid request, please try again.","Ungültige Anfrage, bitte erneut versuchen.",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptions.module,97285423e1068cd499cc1db6979d582e
+"Empty feed url","Keine Feed-URL angegeben",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptions.module,263d64cc5c26b9d858cdec6df75068ef
+"Feed already exists","Der Feed ist bereits vorhanden",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptions.module,46499f47949af91a7dc937d12a0a4251
+"Invalid feed, no type found.","Ungültiger Feed, kein Podcast-Titel gefunden.",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptions.module,f00359b9da138ec9b7c8fafb171bcf84
+"Podcast ""%s"" added","Podcast „%s“ hinzugefügt",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptions.module,84f1da637ebd08e0a7c7685fc05be8e6
+"Invalid feed id","Ungültige Feed-ID",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptions.module,31592e9076878fc9fbbc015d4363e2a4
+"Invalid feed, no title found: %s","Ungültiger Feed, kein Titel gefunden: %s",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptions.module,db9ab0d87b9dc7d7340e7096ddaf3c73
+"Invalid feed url: %s","Ungültige Feed-URL: %s",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptions.module,dd4ad36471cf7c2107919670c5d6eeac
+"Running database schema update %d failed","Aktualisierung %d des Datenbankschemas fehlgeschlagen",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptions.module,944c78b84bf934710b18134e822c9383
+"Podcast Subscriptions: database schema update applied (#%d).","Podcast Subscriptions: Aktualisierung des Datenbankschemas durchgeführt (Nr. %d).",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptions.module,e413a0f0e9cae2a71fc1384c9f83dd3c
+Podcasts,Podcasts,,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptions.module,9bf72350632fdc8eedb8dc474f164954
+"Cron Schedule",Cron-Intervall,,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptionsConfig.php,bcec6a0d1fafd295313c33471596ac6a
+"If selected, the cron updates all subscribed feeds.","Ist ein Intervall ausgewählt, aktualisiert der Cron alle abonnierten Feeds.",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptionsConfig.php,3c3767bd63722cbcae4106d515aefc36
+"Subscription Links",Abo-Links,,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptionsConfig.php,f55dd2a60cf804dbbe3d4298c8207d75
+"One per line name and label","Ein Link pro Zeile, jeweils Name und Beschriftung",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptionsConfig.php,0fe0318c81b78d066cf6bf0b8e5cff4c
+spotify=Spotify,spotify=Spotify,,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptionsConfig.php,0117a0363dde700c2d95e960eed9f757
+"Created fields: %s","Angelegte Felder: %s",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptionsEpisodes.module,09d6098cf58a80b0cd9b5c18c54ac89c
+"Created template: %s","Angelegtes Template: %s",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptionsEpisodes.module,89c0e1bcfafa5baa390584f21b50b7bd
+"Created template files: %s","Angelegte Template-Dateien: %s",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptionsEpisodes.module,530654b3f0df920a99ac11be295132d5
+"Please delete the template ""%1$s"" and all fields with the prefix ""%2$s"" yourself.","Das Template „%1$s“ und alle Felder mit dem Präfix „%2$s“ bitte manuell löschen.",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptionsEpisodes.module,cc9ca03940d1b5ddb28ec697f4a22bfe
+"Parent for new episode pages","Elternseite für neue Episodenseiten",,site/modules/ProcessPodcastSubscriptions/ProcessPodcastSubscriptionsEpisodesConfig.php,64b994a7f9f121d967265c69ff07091a
+"Add a podcast feed","Podcast-Feed hinzufügen",,site/modules/ProcessPodcastSubscriptions/views/execute.php,86b0bf7f7156bd9597bab18c85b2c929
+"Save changes","Änderungen speichern",,site/modules/ProcessPodcastSubscriptions/views/execute.php,daa6b483e9f6ca081ec7e0b4a352f9e9
+"%s Episodes","%s Episoden",,site/modules/ProcessPodcastSubscriptions/views/execute.php,1d83a9ca9a47cdc52cbb68e0d799beaa
+"Updated: %s","Aktualisiert: %s",,site/modules/ProcessPodcastSubscriptions/views/execute.php,700f08e43a1a17d018812444cc9391e9
+"Delete podcast ""%s""?","Podcast „%s“ löschen?",,site/modules/ProcessPodcastSubscriptions/views/execute.php,63ac955e6ced262064811eb387feb7d2
+"The subscription will be removed. Episode pages that were already created are kept.","Das Abonnement wird entfernt. Bereits angelegte Episodenseiten bleiben erhalten.",,site/modules/ProcessPodcastSubscriptions/views/execute.php,f6790de94836cb6d73d1fefa589d4b86
+"Delete this feed","Diesen Feed löschen",,site/modules/ProcessPodcastSubscriptions/views/execute.php,e6e7f0b4332de2076348be4513359346
+"Update this feed","Diesen Feed aktualisieren",,site/modules/ProcessPodcastSubscriptions/views/execute.php,c8b100190ba55a7869081d0f3c418615
+"Feed URL",Feed-URL,,site/modules/ProcessPodcastSubscriptions/views/execute.php,62eed6de426b4045d6bcc98d606ade57
+"Podcast XML Feed ([Example](https://cyber.harvard.edu/rss/rss.html))","Podcast-Feed im XML-Format ([Beispiel](https://cyber.harvard.edu/rss/rss.html))",,site/modules/ProcessPodcastSubscriptions/views/execute.php,3a82b2125f757c5f04a9baacd71f5dcc
+"Add Feed","Feed hinzufügen",,site/modules/ProcessPodcastSubscriptions/views/execute.php,ff917e3f2aab269ecb783a1addddb904
+Delete,Löschen,"Delete // Context: Button",site/modules/ProcessPodcastSubscriptions/views/execute.php,7254495fc230bc18993dac62164eee61
+Update,Aktualisieren,"Update // Context: Button",site/modules/ProcessPodcastSubscriptions/views/execute.php,ef05f86d5bb8851dbe23a3beffc87abe
+"Subscription links",Abo-Links,"Subscription links // Context: Button",site/modules/ProcessPodcastSubscriptions/views/execute.php,fe1bf991d8a44be263136200ed7168ca
+Subscribe,Abonnieren,,site/modules/ProcessPodcastSubscriptions/templates/podcasts-example.php,b26917587d98330d93f87808fc9d7267
+Subscribe,Abonnieren,,site/templates/podcasts-example.php,b26917587d98330d93f87808fc9d7267
+"%s Episodes","%s Episoden",,site/modules/ProcessPodcastSubscriptions/templates/podcasts-example.php,1d83a9ca9a47cdc52cbb68e0d799beaa
+"%s Episodes","%s Episoden",,site/templates/podcasts-example.php,1d83a9ca9a47cdc52cbb68e0d799beaa
+"Updated: %s","Aktualisiert: %s",,site/modules/ProcessPodcastSubscriptions/templates/podcasts-example.php,700f08e43a1a17d018812444cc9391e9
+"Updated: %s","Aktualisiert: %s",,site/templates/podcasts-example.php,700f08e43a1a17d018812444cc9391e9
+"%d min.","%d Min.",,site/modules/ProcessPodcastSubscriptions/templates/podcasts-example.php,29545f4da20d92d466bba3057065eb86
+"%d min.","%d Min.",,site/templates/podcasts-example.php,29545f4da20d92d466bba3057065eb86
+"Episode #%s","Episode Nr. %s",,site/modules/ProcessPodcastSubscriptions/templates/podcasts-example.php,cbc74ae362af55b6c7d6b9cc6dd57f25
+"Episode #%s","Episode Nr. %s",,site/templates/podcasts-example.php,cbc74ae362af55b6c7d6b9cc6dd57f25

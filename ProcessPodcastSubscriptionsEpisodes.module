@@ -31,6 +31,12 @@ class ProcessPodcastSubscriptionsEpisodes extends WireData implements Module, Co
 		);
 	}
 
+	/** @var string|null Url of the last downloaded artwork */
+	protected $lastArtworkUrl = null;
+
+	/** @var string|false Content of the last downloaded artwork */
+	protected $lastArtworkContent = false;
+
 	public function init() {
 		$this->addHookBefore('ProcessPodcastSubscriptions::processPodcast', $this, 'hookProcessPodcast');
 
@@ -51,8 +57,14 @@ class ProcessPodcastSubscriptionsEpisodes extends WireData implements Module, Co
 		/** @var Podcast $podcast */
 		$podcast = $event->arguments(1);
 
+		// The time limit applies per episode, otherwise long feeds can not be imported at once (0 = no limit, e.g. cli)
+		$timeLimit = (int) ini_get('max_execution_time');
+
 		// process
-		foreach($podcast->getEpisodes() as $episode) $this->updateOrCreatePodcastEpisode($episode, $podcast, $feed);
+		foreach($podcast->getEpisodes() as $episode) {
+			if($timeLimit > 0 && function_exists('set_time_limit')) set_time_limit($timeLimit);
+			$this->updateOrCreatePodcastEpisode($episode, $podcast, $feed);
+		}
 
 	}
 
@@ -68,6 +80,10 @@ class ProcessPodcastSubscriptionsEpisodes extends WireData implements Module, Co
 		$podcastId = $episode->getGuid();
 		if(!$podcastId) return;
 
+		// Skip items without media file
+		$media = $episode->getMedia();
+		if(!$media) return;
+
 		$title = $episode->getTitle();
 
 		/** @var Page $podcastEpisode */
@@ -77,7 +93,7 @@ class ProcessPodcastSubscriptionsEpisodes extends WireData implements Module, Co
 		$podcastEpisode->title = html_entity_decode($episode->getTitle());
 		$podcastEpisode->episode_description = html_entity_decode($episode->getDescription());
 		$podcastEpisode->episode_duration = $this->parseDuration($episode->getDuration());
-		$podcastEpisode->episode_media = $episode->getMedia()->getUri();
+		$podcastEpisode->episode_media = $media->getUri();
 		$podcastEpisode->episode_number = $episode->getEpisodeNumber();
 
 		// Add feed
@@ -100,11 +116,11 @@ class ProcessPodcastSubscriptionsEpisodes extends WireData implements Module, Co
 			$filename = $this->sanitizer->snakeCase(strtolower( $filename ));
 
 			// download file and save in tmp folder
-			$imageContent = $this->files->fileGetContents($artwork->getUri());
+			$imageContent = $this->fetchArtwork($artwork->getUri());
 			$tempDir = $this->files->tempDir();
 			$path = $tempDir->get();
 			$pathToFile = $path . $filename;
-			$tmpFile = $this->files->filePutContents($pathToFile, $imageContent);
+			$tmpFile = $imageContent ? $this->files->filePutContents($pathToFile, $imageContent) : false;
 			if($tmpFile) {
 
 				// find extension by mime type and check if is allowed in this field
@@ -133,6 +149,20 @@ class ProcessPodcastSubscriptionsEpisodes extends WireData implements Module, Co
 	}
 
 	/**
+	 * Download artwork
+	 * Most episodes share the same artwork, so the last one is kept instead of downloading it for every episode
+	 * @param string $url
+	 * @return string|false
+	 */
+	protected function fetchArtwork(string $url) {
+		if($this->lastArtworkUrl !== $url) {
+			$this->lastArtworkContent = $this->files->fileGetContents($url);
+			$this->lastArtworkUrl = $url;
+		}
+		return $this->lastArtworkContent;
+	}
+
+	/**
 	 * Find or create and save new media Page
 	 * @param $episode_id
 	 * @param string $title
@@ -140,10 +170,19 @@ class ProcessPodcastSubscriptionsEpisodes extends WireData implements Module, Co
 	 * @throws WireException
 	 */
 	public function ___getPodcastEpisodePageByIdOrCreateNew($episode_id, string $title = '') {
-		$podcast_episode = $this->pages->findOne('template=podcast-episode,episode_id=' . $episode_id);
+		$template = $this->templates->get('podcast-episode');
+
+		// Prepared statement instead of a selector: GUIDs may contain any character, but selectors break on
+		// commas and $sanitizer->selectorValue() strips e.g. "=". Includes hidden, unpublished and trashed pages.
+		$statement = $this->database->prepare(
+			'SELECT p.id FROM pages p JOIN `' . $this->fields->get('episode_id')->getTable() . '` f ON f.pages_id=p.id ' .
+			'WHERE p.templates_id=:template AND f.data=:episode_id ORDER BY p.id LIMIT 1'
+		);
+		$statement->execute(['template' => $template->id, 'episode_id' => $episode_id]);
+		$podcast_episode = $this->pages->get((int) $statement->fetchColumn());
 
 		if(!$podcast_episode->id) {
-			$podcast_episode = new Page($this->templates->get('podcast-episode'));
+			$podcast_episode = new Page($template);
 			$podcast_episode
 				->set('episode_id', $episode_id)
 				->set('title', $title)
@@ -239,7 +278,7 @@ class ProcessPodcastSubscriptionsEpisodes extends WireData implements Module, Co
 	 * @return void
 	 */
 	public function uninstall() {
-		$this->message(sprintf($this->_('Please delete the template "%1$s" and all field with the prefix "%2$s" by yourself.'), 'podcast-episode', 'episode_'));
+		$this->message(sprintf($this->_('Please delete the template "%1$s" and all fields with the prefix "%2$s" yourself.'), 'podcast-episode', 'episode_'));
 	}
 
 	/**

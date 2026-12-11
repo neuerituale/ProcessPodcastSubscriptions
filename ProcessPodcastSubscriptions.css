@@ -1,0 +1,112 @@
+/* Feed list: square cover, edge to edge at the top, left and bottom of the card */
+.podcast-card {
+	overflow: hidden; /* clip the cover to the rounded corners of the card */
+}
+
+.podcast-card > .podcast-cover {
+	padding: 0;
+}
+
+.podcast-content {
+	overflow-wrap: anywhere; /* long feed urls */
+}
+
+.podcast-cover::before {
+	content: "";
+	display: block;
+	padding-top: 100%; /* keeps the column at least square, also without an image */
+}
+
+.podcast-cover > img {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	aspect-ratio: 1; /* always square, never cropped to a portrait format */
+	object-fit: cover;
+}
+
+.podcast-cover {
+	position: relative;
+}
+
+/* Keeps the card about as high as the cover, the full text is in the title attribute */
+.podcast-description {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 4;
+	line-clamp: 4;
+	overflow: hidden;
+}
+
+.podcast-footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px 20px;
+}
+
+.podcast-badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+}
+
+.podcast-actions,
+.podcast-actions > form {
+	display: flex;
+	align-items: center;
+	gap: 10px 30px;
+	margin: 0;
+}
+
+/* Cover above the content: actions in their own row with larger touch targets */
+@media (max-width: 759px) {
+	.podcast-card > .podcast-cover,
+	.podcast-card > .podcast-content {
+		width: 100%;
+	}
+
+	.podcast-actions {
+		width: 100%;
+		flex-wrap: wrap;
+		justify-content: space-between;
+	}
+
+	.podcast-actions,
+	.podcast-actions > form {
+		column-gap: 20px;
+	}
+
+	.podcast-actions .uk-button {
+		min-height: 44px;
+		line-height: 44px;
+	}
+}
+
+/* Cover next to the content */
+@media (min-width: 760px) {
+	.podcast-card > .podcast-cover {
+		width: min(45%, 350px);
+	}
+
+	.podcast-card > .podcast-content {
+		width: auto;
+		flex: 1 1 0;
+		min-width: 0;
+	}
+}
+
+/* Little room next to the cover: tighter content so the card does not outgrow it */
+@media (min-width: 760px) and (max-width: 959px) {
+	.podcast-content > .uk-card-body {
+		padding-top: 20px;
+	}
+
+	.podcast-description {
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		margin-bottom: 0;
+	}
+}

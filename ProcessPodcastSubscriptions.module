@@ -61,7 +61,9 @@ class ProcessPodcastSubscriptions extends Process implements Module, Configurabl
 		if(!empty($this->subscriptionLinksConfig)) {
 			$links = explode("\n", $this->subscriptionLinksConfig);
 			foreach($links as $link) {
+				if(strpos($link, '=') === false) continue;
 				list($name, $label) = array_map('trim', explode('=', $link, 2));
+				if($name === '') continue;
 				$subscriptionLinks[$name] = $label;
 			}
 		}
@@ -122,6 +124,10 @@ class ProcessPodcastSubscriptions extends Process implements Module, Configurabl
 
 		}
 
+		// confirm dialog for the delete buttons
+		$jsFile = 'ProcessPodcastSubscriptions.js';
+		$this->config->scripts->add($this->config->urls->ProcessPodcastSubscriptions . $jsFile . '?v=' . filemtime(__DIR__ . '/' . $jsFile));
+
 		return [
 			'feeds' => $this->getFeeds(),
 			'subscriptionLinks' => $this->subscriptionLinks,
@@ -138,6 +144,7 @@ class ProcessPodcastSubscriptions extends Process implements Module, Configurabl
 	 * @throws InvalidXmlException
 	 */
 	public function ___executeUpdate() {
+		$this->requireValidToken();
 		$id = $this->sanitizer->int($this->input->urlSegment2);
 		$feed = $this->updateFeed($id);
 		$this->message(sprintf($this->_('Podcast "%s" updated'), $feed->title));
@@ -150,8 +157,20 @@ class ProcessPodcastSubscriptions extends Process implements Module, Configurabl
 	 * @throws WireException
 	 */
 	public function ___executeDelete() {
+		$this->requireValidToken();
 		$id = $this->sanitizer->int($this->input->urlSegment2);
 		if($this->deleteFeed($id)) $this->message($this->_('Podcast deleted'));
+		$this->session->redirect($this->page->url);
+	}
+
+	/**
+	 * Redirect to the feed list unless the request was posted with a valid CSRF token
+	 * @return void
+	 * @throws WireException
+	 */
+	protected function requireValidToken() {
+		if($this->session->CSRF->hasValidToken()) return;
+		$this->error($this->_('Invalid request, please try again.'));
 		$this->session->redirect($this->page->url);
 	}
 
@@ -182,10 +201,11 @@ class ProcessPodcastSubscriptions extends Process implements Module, Configurabl
 		$addStatement = $this->database->prepare('INSERT INTO ' . self::dbTableName . ' (title,description,artwork_url,feed_url,media_count) VALUE (:title,:description,:artwork_url,:feed_url,:media_count)');
 		$dbFeedInput = $this->filterDbFeedInput($feedUrl, $podcast);
 		$addStatement->execute($dbFeedInput);
+		$feedId = (int) $this->database->lastInsertId();
 		$this->message(sprintf($this->_('Podcast "%s" added'), $dbFeedInput['title']));
 
 		// processPodcast
-		$feed = $this->getFeeds('feed_url=' . $feedUrl)->first();
+		$feed = $this->getFeeds('id=' . $feedId, true)->first();
 		if($feed) $this->processPodcast($feed, $podcast);
 
 		return $podcast;
@@ -206,6 +226,7 @@ class ProcessPodcastSubscriptions extends Process implements Module, Configurabl
 		$feed = $this->getFeeds('id=' . $id)->first();
 		if(!$feed) throw new \Exception($this->_('Invalid feed id'));
 		$podcast = $this->fetchAndParseFeed($feed->feed_url);
+		if(!$podcast) throw new \Exception(sprintf($this->_('Invalid feed, no title found: %s'), $feed->feed_url));
 
 		// Update feed in db and the wireData for return
 		$updateStatement = $this->database->prepare('UPDATE '.self::dbTableName.' SET title=:title, description=:description, artwork_url=:artwork_url, media_count=:media_count, modified=:modified WHERE id=:id;');
@@ -235,7 +256,7 @@ class ProcessPodcastSubscriptions extends Process implements Module, Configurabl
 		$feeds = $this->getFeeds('', true);
         foreach($feeds as $feed) {
             try { $this->updateFeed($feed->id, false); }
-            catch ( \Exception $exception ) { $this->log('Error:' . $exception->getMessage(), ['name' => self::logFileName]); }
+            catch ( \Throwable $exception ) { $this->log('Error:' . $exception->getMessage(), ['name' => self::logFileName]); }
         }
 
 		$this->feedsCache = null;
@@ -346,10 +367,12 @@ class ProcessPodcastSubscriptions extends Process implements Module, Configurabl
 	 * @throws WireException
 	 */
 	public function ___filterDbFeedInput(string $feedUrl, Podcast $podcast) : array {
+		$artwork = $podcast->getArtwork();
+
 		return [
 			'title' => $this->sanitizer->text(htmlspecialchars_decode($podcast->getTitle())),
 			'description' => $this->sanitizer->text(htmlspecialchars_decode($podcast->getDescription()), ['maxLength' => 65535]),
-			'artwork_url' => $this->sanitizer->url($podcast->getArtwork()->getUri()),
+			'artwork_url' => $artwork ? $this->sanitizer->url($artwork->getUri()) : '',
 			'feed_url' => $feedUrl,
 			'media_count' => $this->sanitizer->int($podcast->getEpisodes()->count())
 		];
@@ -365,10 +388,12 @@ class ProcessPodcastSubscriptions extends Process implements Module, Configurabl
 	 * @throws WireException
 	 */
 	public function ___filterDbFeedUpdate(int $id, Podcast $podcast) : array {
+		$artwork = $podcast->getArtwork();
+
 		return [
 			'title' => $this->sanitizer->text(htmlspecialchars_decode($podcast->getTitle())),
 			'description' => $this->sanitizer->text(htmlspecialchars_decode($podcast->getDescription()), ['maxLength' => 65535]),
-			'artwork_url' => $this->sanitizer->url($podcast->getArtwork()->getUri()),
+			'artwork_url' => $artwork ? $this->sanitizer->url($artwork->getUri()) : '',
 			'media_count' => $this->sanitizer->int($podcast->getEpisodes()->count()),
 			'modified' => date('Y-m-d H:i:s'),
 			'id' =>$id
@@ -400,7 +425,9 @@ class ProcessPodcastSubscriptions extends Process implements Module, Configurabl
 	 * Install
 	 * Add field
 	 */
-	public function install() {
+	public function ___install() {
+
+		parent::___install();
 
 		// Create Database
 		wire()->database->exec("
@@ -417,21 +444,15 @@ class ProcessPodcastSubscriptions extends Process implements Module, Configurabl
 			ALTER TABLE ".self::dbTableName." ADD PRIMARY KEY (`id`);
 			ALTER TABLE ".self::dbTableName." MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 		");
-
-		// Create process page
-		$pageInfo = self::getModuleInfo()['page'];
-		$page = new Page($this->templates->get('admin'));
-		$page->name = $pageInfo['name'];
-		$page->title = $pageInfo['title'];
-		$page->parent = $this->pages->get($this->config->adminRootPageID);
-		$page->process = $this->className;
-		$page->save();
 	}
 
 	/**
 	 * @return void
 	 */
-	public function uninstall() {
+	public function ___uninstall() {
+
+		parent::___uninstall();
+
 		try {
 			wire()->database->exec('DROP TABLE ' . self::dbTableName);
 		} catch(\Exception $exception) {
@@ -492,7 +513,7 @@ class ProcessPodcastSubscriptions extends Process implements Module, Configurabl
 			$this->modules->saveModuleConfigData($this, $configData);
 			if ($this->user->isSuperuser()) {
 				$this->message(sprintf(
-					$this->_('ProcessChangelog database schema update applied (#%d).'),
+					$this->_('Podcast Subscriptions: database schema update applied (#%d).'),
 					$this->schemaVersion - 1
 				));
 			}

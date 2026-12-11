@@ -18,6 +18,8 @@ namespace ProcessWire;
  * @global array $subscriptionLinks
  * @global Page $page
  * @global WireDateTime $datetime
+ * @global Session $session
+ * @global Sanitizer $sanitizer
  */
 
 
@@ -96,35 +98,45 @@ namespace ProcessWire;
 
 	?>
 
-	<div class="uk-card uk-card-default uk-grid-collapse uk-margin" uk-grid>
+	<div class="podcast-card uk-card uk-card-default uk-grid-collapse uk-margin" uk-grid>
 
-		<div class="uk-card-media-left uk-padding uk-width-1-3@s uk-width-1-4@l">
-			<div class="uk-width-auto">
-				<?php if($feed->artwork_url) : ?>
-					<img class="uk-border-rounded" src="<?= $feed->artwork_url; ?>" alt=""">
-				<?php else : ?>
-					<div class="uk-background-muted uk-border-rounded" style="padding-bottom: 100%"></div>
-				<?php endif; ?>
-			</div>
+		<div class="podcast-cover uk-card-media-left uk-background-muted">
+			<?php if($feed->artwork_url) : ?>
+				<img src="<?= $feed->artwork_url; ?>" alt="">
+			<?php endif; ?>
 		</div>
 
-		<div class="uk-width-2-3@s uk-width-3-4@l">
+		<div class="podcast-content">
 			<div class="uk-card-body uk-padding-remove-bottom">
 				<h3 class="uk-card-title uk-margin-remove-bottom"><?= $feed->title; ?></h3>
 				<p class="uk-text-small uk-text-muted uk-margin-remove-top"><?= $feed['feed_url']; ?></p>
-				<p><?= $feed->description; ?></p>
+				<p class="podcast-description" title="<?= $sanitizer->entities1($feed->description); ?>"><?= $feed->description; ?></p>
 				<?php if(isset($subscriptionLinksform) && $subscriptionLinksform instanceof InputfieldForm) : ?>
 					<div id="subscription-links-<?= $feed->id; ?>" hidden><?= $subscriptionLinksform->render(); ?></div>
 				<?php endif; ?>
 			</div>
-			<div class="uk-card-footer uk-margin-top">
-				<span class="uk-badge uk-padding-small uk-background-secondary uk-text-emphasis"><?= sprintf(__('%s Episodes'), $feed->media_count); ?></span>
-				<span class="uk-badge uk-padding-small uk-background-secondary uk-text-emphasis"><?= sprintf(__('Updated: %s'), $datetime->relativeTimeStr($feed->modified)); ?></span>
-				<?php if(isset($subscriptionLinksform) && $subscriptionLinksform instanceof InputfieldForm) : ?>
-					<span uk-toggle="target: #subscription-links-<?= $feed->id; ?>; animation: uk-animation-fade" class="uk-button uk-button-text uk-align-right"><?= _x('Subscription links', 'Button'); ?></span>
-				<?php endif; ?>
-				<a href="<?= $updateUrl; ?>" title="<?= __('Update this feed'); ?>" class="uk-button uk-button-text uk-align-right"><?= _x('Update', 'Button'); ?></a>
-				<a href="<?= $deleteUrl; ?>" title="<?= __('Delete this feed'); ?>" class="uk-button uk-button-text uk-align-right"><?= _x('Delete', 'Button'); ?></a>
+			<div class="podcast-footer uk-card-footer uk-margin-top">
+				<div class="podcast-badges">
+					<span class="uk-badge uk-padding-small uk-background-secondary uk-text-emphasis"><?= sprintf(__('%s Episodes'), $feed->media_count); ?></span>
+					<span class="uk-badge uk-padding-small uk-background-secondary uk-text-emphasis"><?= sprintf(__('Updated: %s'), $datetime->relativeTimeStr($feed->modified)); ?></span>
+				</div>
+				<div class="podcast-actions">
+					<form method="post" action="<?= $updateUrl; ?>">
+						<?= $session->CSRF->renderInput(); ?>
+						<button
+							type="submit"
+							formaction="<?= $deleteUrl; ?>"
+							data-podcast-confirm="<?= $sanitizer->entities1(sprintf(__('Delete podcast "%s"?'), $feed->title)); ?>"
+							data-podcast-confirm-message="<?= $sanitizer->entities1(__('The subscription will be removed. Episode pages that were already created are kept.')); ?>"
+							title="<?= __('Delete this feed'); ?>"
+							class="uk-button uk-button-text"
+						><?= _x('Delete', 'Button'); ?></button>
+						<button type="submit" title="<?= __('Update this feed'); ?>" class="uk-button uk-button-text"><?= _x('Update', 'Button'); ?></button>
+					</form>
+					<?php if(isset($subscriptionLinksform) && $subscriptionLinksform instanceof InputfieldForm) : ?>
+						<span uk-toggle="target: #subscription-links-<?= $feed->id; ?>; animation: uk-animation-fade" class="uk-button uk-button-text"><?= _x('Subscription links', 'Button'); ?></span>
+					<?php endif; ?>
+				</div>
 			</div>
 		</div>
 
@@ -138,8 +150,8 @@ $form = $modules->get('InputfieldForm');
 $form->add([
 	'type' => 'url',
 	'name' => 'feed_url',
-	'label' => $this->_('Feed URL'),
-	'notes' => $this->_('Podcast XML Feed ([Example](https://support.google.com/podcast-publishers/answer/9889544?hl=de#example_feed))'),
+	'label' => __('Feed URL'),
+	'notes' => __('Podcast XML Feed ([Example](https://cyber.harvard.edu/rss/rss.html))'),
 	'required' => true,
 	'placeholder' => 'https://...',
 	'noRelative' => true,
